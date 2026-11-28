@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OwiStore — приложения для iPhone</title>
+  <meta name="description" content="OwiStore — запускайте приложения на iPhone без установки. Каталог сервисов и загрузка OwiStore.">
+  <meta name="theme-color" content="#07070C">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <div class="blobs" aria-hidden="true">
+      <div class="blob blob--violet blob1"></div>
+      <div class="blob blob--pink blob2"></div>
+      <div class="blob blob--blue blob1"></div>
+    </div>
+
+    <header class="wrap header">
+      <nav class="nav">
+        <a class="brand" href="#top" aria-label="OwiStore — на главную">
+          <img class="logo-mark" src="assets/logo.png" alt="" width="44" height="44">
+          <span class="brand__name">OwiStore</span>
+        </a>
+        <div class="nav__links">
+          <a class="nav__link" href="#apps">Каталог</a>
+          <a class="nav__link" href="#how">Как установить</a>
+          <a class="btn-primary nav__cta" href="https://github.com/CalihandlyYT/OwiStore" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="wrap hero">
+        <div class="badge rise">
+          <span class="badge__dot"></span>
+          OwiStore для iPhone и iPad
+        </div>
+        <h1 class="hero__title rise" style="animation-delay: 80ms">Все нужные приложения — <span class="grad-text">в одном месте</span></h1>
+        <p class="hero__lead rise" style="animation-delay: 160ms">Скачайте OwiStore и запускайте приложения на iPhone без установки. Ниже — каталог сервисов со ссылками на их официальные страницы.</p>
+        <label class="search rise" style="animation-delay: 240ms" for="search">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <span class="sr-only">Поиск приложения</span>
+          <input id="search" type="search" placeholder="Найти приложение…" autocomplete="off">
+        </label>
+      </section>
+
+      <section id="apps" class="wrap catalog">
+        <div class="pills" id="cats" role="group" aria-label="Категории"></div>
+        <div class="grid" id="grid"></div>
+        <p class="empty" id="empty" hidden>Ничего не найдено — попробуйте другой запрос.</p>
+      </section>
+
+      <section id="how" class="wrap how">
+        <h2 class="how__title">Как установить</h2>
+        <div class="steps">
+          <div class="card step">
+            <span class="step__num" style="color: #C4B5FD">01</span>
+            <h3>Скачайте OwiStore</h3>
+            <p>Нажмите «Скачать IPA» в карточке OwiStore или откройте релиз на GitHub.</p>
+          </div>
+          <div class="card step">
+            <span class="step__num" style="color: #F0ABFC">02</span>
+            <h3>Установите через SideStore</h3>
+            <p>Откройте IPA в SideStore или AltStore. Кнопка «Установить» сделает это сама, если SideStore уже стоит.</p>
+          </div>
+          <div class="card step">
+            <span class="step__num" style="color: #93C5FD">03</span>
+            <h3>Включите режим разработчика</h3>
+            <p>Настройки → Конфиденциальность и безопасность → Режим разработчика. После перезагрузки OwiStore готов к работе.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">© OwiStore. Все товарные знаки принадлежат их владельцам. OwiStore основан на LiveContainer (AGPL-3.0).</footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
