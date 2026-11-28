@@ -42,8 +42,10 @@ final class LCAppBannerRootView: UIView {
     private func setupView() {
         isOpaque = false
         backgroundColor = .clear
-        layer.cornerRadius = 22
+        layer.cornerRadius = 24
         layer.cornerCurve = .continuous
+        layer.borderWidth = 1
+        layer.borderColor = OwiTheme.violetUI.withAlphaComponent(0.18).cgColor
         clipsToBounds = true
 
         visualBackgroundView.translatesAutoresizingMaskIntoConstraints = false
@@ -52,15 +54,17 @@ final class LCAppBannerRootView: UIView {
 
         iconImageView.translatesAutoresizingMaskIntoConstraints = false
         iconImageView.contentMode = .scaleAspectFit
-        iconImageView.layer.cornerRadius = 16
+        iconImageView.layer.cornerRadius = 14
         iconImageView.layer.cornerCurve = .continuous
+        iconImageView.layer.borderWidth = 0.5
+        iconImageView.layer.borderColor = UIColor.separator.cgColor
         iconImageView.clipsToBounds = true
         iconImageView.isAccessibilityElement = false
 
-        configureLabel(nameLabel, font: .systemFont(ofSize: 16, weight: .bold))
-        configureLabel(versionLabel, font: .systemFont(ofSize: 12))
-        configureLabel(remarkLabel, font: .systemFont(ofSize: 10))
-        configureLabel(containerLabel, font: .systemFont(ofSize: 8))
+        configureLabel(nameLabel, font: OwiTheme.roundedUIFont(size: 17, weight: .bold))
+        configureLabel(versionLabel, font: OwiTheme.roundedUIFont(size: 12, weight: .medium))
+        configureLabel(remarkLabel, font: OwiTheme.roundedUIFont(size: 11, weight: .regular))
+        configureLabel(containerLabel, font: OwiTheme.roundedUIFont(size: 10, weight: .semibold))
 
         nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         nameLabel.setContentHuggingPriority(.required, for: .horizontal)
@@ -139,7 +143,7 @@ final class LCAppBannerRootView: UIView {
         iconImageView.image = icon
         nameLabel.text = model.displayName
         nameLabel.textColor = .label
-        versionLabel.text = "\(model.version) - \(model.bundleIdentifier)"
+        versionLabel.text = "\(model.version) · \(model.bundleIdentifier)"
         versionLabel.textColor = textColor
         remarkLabel.text = model.uiRemark
         remarkLabel.textColor = textColor.withAlphaComponent(0.8)
@@ -163,7 +167,8 @@ final class LCAppBannerRootView: UIView {
             color: accentColor,
             isSigning: model.isSigningInProgress,
             progress: model.signProgress,
-            isEnabled: !model.isAppRunning
+            isEnabled: !model.isAppRunning,
+            useBrandGradient: !dynamicColors
         )
 
         var accessibilityParts = [model.displayName, "\(model.version) - \(model.bundleIdentifier)"]
@@ -312,7 +317,7 @@ private final class LCAppBannerBadgeView: UIView {
 }
 
 final class LCAppBannerRunControl: UIControl {
-    private let baseLayer = CALayer()
+    private let baseLayer = CAGradientLayer()
     private let progressCircleLayer = CALayer()
     private let titleLabel = UILabel()
     private let activityIndicator = UIActivityIndicatorView(style: .medium)
@@ -334,13 +339,15 @@ final class LCAppBannerRunControl: UIControl {
 
     private func setupView() {
         clipsToBounds = true
+        baseLayer.startPoint = CGPoint(x: 0, y: 0.5)
+        baseLayer.endPoint = CGPoint(x: 1, y: 0.5)
         layer.addSublayer(baseLayer)
         layer.addSublayer(progressCircleLayer)
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.text = "lc.appBanner.run".loc
         titleLabel.textColor = .white
-        titleLabel.font = .systemFont(ofSize: 16, weight: .bold)
+        titleLabel.font = OwiTheme.roundedUIFont(size: 16, weight: .heavy)
         titleLabel.textAlignment = .center
         titleLabel.adjustsFontSizeToFitWidth = true
         titleLabel.minimumScaleFactor = 0.1
@@ -386,11 +393,18 @@ final class LCAppBannerRunControl: UIControl {
         bounds.insetBy(dx: -4, dy: -6).contains(point)
     }
 
-    func update(color: UIColor, isSigning: Bool, progress: Double, isEnabled: Bool) {
+    func update(color: UIColor, isSigning: Bool, progress: Double, isEnabled: Bool, useBrandGradient: Bool = false) {
         self.progress = min(max(progress, 0), 1)
         self.isEnabled = isEnabled
 
-        baseLayer.backgroundColor = color.withAlphaComponent(isSigning ? 0.2 : 1).cgColor
+        let alpha: CGFloat = isSigning ? 0.2 : 1
+        let startColor = useBrandGradient ? OwiTheme.violetUI : color
+        let endColor = useBrandGradient ? OwiTheme.pinkUI : Self.shifted(color, brightness: 0.15)
+        baseLayer.colors = [
+            startColor.withAlphaComponent(alpha).cgColor,
+            endColor.withAlphaComponent(alpha).cgColor
+        ]
+        alphaForDisabled(isEnabled: isEnabled)
         progressCircleLayer.backgroundColor = color.cgColor
         progressCircleLayer.isHidden = !isSigning
         titleLabel.isHidden = isSigning
@@ -403,6 +417,21 @@ final class LCAppBannerRunControl: UIControl {
         }
         accessibilityTraits = isEnabled ? .button : [.button, .notEnabled]
         setNeedsLayout()
+    }
+
+    private func alphaForDisabled(isEnabled: Bool) {
+        alpha = isEnabled ? 1 : 0.55
+    }
+
+    private static func shifted(_ color: UIColor, brightness delta: CGFloat) -> UIColor {
+        var hue: CGFloat = 0
+        var saturation: CGFloat = 0
+        var brightness: CGFloat = 0
+        var alpha: CGFloat = 0
+        guard color.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha) else {
+            return color
+        }
+        return UIColor(hue: hue, saturation: saturation, brightness: min(max(brightness + delta, 0), 1), alpha: alpha)
     }
 }
 

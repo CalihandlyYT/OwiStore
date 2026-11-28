@@ -119,7 +119,24 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     init() {
         _installOptions = State(initialValue: [])
     }
-    
+
+    /// Quick actions shown on the OwiStore hero card.
+    var heroActions: [OwiHeroAction] {
+        var actions: [OwiHeroAction] = []
+        if sharedModel.multiLCStatus != 2 && !installprogressVisible {
+            actions.append(OwiHeroAction(title: "owi.home.actionIpa".loc, systemImage: "doc.badge.plus") {
+                choosingIPA = true
+            })
+            actions.append(OwiHeroAction(title: "owi.home.actionUrl".loc, systemImage: "icloud.and.arrow.down") {
+                Task { await startInstallFromUrl() }
+            })
+        }
+        actions.append(OwiHeroAction(title: "owi.home.actionLink".loc, systemImage: "safari") {
+            Task { await onOpenWebViewTapped() }
+        })
+        return actions
+    }
+
     var body: some View {
         NavigationView {
             ScrollView {
@@ -130,8 +147,19 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                         EmptyView()
                 })
                 .hidden()
-                
-                LazyVStack {
+
+                if searchContext.debouncedQuery.isEmpty {
+                    OwiHeroCard(appCount: sortedApps.count, actions: heroActions)
+                        .padding(.horizontal)
+                        .padding(.top, 4)
+                        .transition(.opacity)
+                }
+
+                LazyVStack(spacing: 12) {
+                    if !filteredApps.isEmpty {
+                        OwiSectionTitle(title: "owi.home.library".loc)
+                            .padding(.top, 6)
+                    }
                     ForEach(filteredApps, id: \.self) { app in
                         LCAppBanner(appModel: app, delegate: self)
                     }
@@ -144,12 +172,8 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                     if LCUtils.appGroupUserDefault.bool(forKey: "LCStrictHiding") {
                         if sharedModel.isHiddenAppUnlocked {
                             LazyVStack {
-                                HStack {
-                                    Text("lc.appList.hiddenApps".loc)
-                                        .font(.system(.title2).bold())
-                                    Spacer()
-                                }
-                                
+                                OwiSectionTitle(title: "lc.appList.hiddenApps".loc)
+
                                 ForEach(filteredHiddenApps, id: \.self) { app in
                                     LCAppBanner(appModel: app, delegate: self)
                                 }
@@ -167,11 +191,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                         }
                     } else if sharedModel.hiddenApps.count > 0 {
                         LazyVStack {
-                            HStack {
-                                Text("lc.appList.hiddenApps".loc)
-                                    .font(.system(.title2).bold())
-                                Spacer()
-                            }
+                            OwiSectionTitle(title: "lc.appList.hiddenApps".loc)
                             ForEach(filteredHiddenApps, id: \.self) { app in
                                 if sharedModel.isHiddenAppUnlocked {
                                     LCAppBanner(appModel: app, delegate: self)
@@ -203,6 +223,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 }
 
             }
+            .background(OwiBackground())
             .navigationBarProgressBar(show:$installprogressVisible, progress: $installProgressPercentage)
             .coordinateSpace(name: "scroll")
             .onAppear {
