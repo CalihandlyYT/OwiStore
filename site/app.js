@@ -2,8 +2,6 @@
 (function () {
   "use strict";
 
-  var OWISTORE_IPA = "https://github.com/CalihandlyYT/OwiStore/releases/download/nightly/OwiStore.ipa";
-
   var CATEGORIES = {
     all: "Все",
     social: "Соцсети",
@@ -12,26 +10,26 @@
     bank: "Банки"
   };
 
-  // [name, category, glyph, gradient "from,to", official site]
+  // [name, category, fallback glyph, fallback gradient "from,to", official site, icon]
   var SERVICES = [
-    ["TikTok", "social", "note", "#FF3D7F,#7C3AED", "https://www.tiktok.com/download"],
-    ["Avito", "shop", "tag", "#22C55E,#0EA5E9", "https://www.avito.ru/apps"],
-    ["MAX", "social", "chat", "#6366F1,#A855F7", "https://max.ru"],
-    ["Spotify", "media", "bars", "#10B981,#065F46", "https://www.spotify.com/download/"],
-    ["YouTube Music", "media", "play", "#F43F5E,#9F1239", "https://music.youtube.com"],
-    ["VK", "social", "bubbles", "#3B82F6,#1D4ED8", "https://vk.com"],
-    ["VK Видео", "media", "camera", "#0EA5E9,#4F46E5", "https://vkvideo.ru"],
-    ["VK Музыка", "media", "headphones", "#8B5CF6,#EC4899", "https://vk.com/music"],
-    ["Юла", "shop", "bag", "#F97316,#E11D48", "https://youla.ru"],
-    ["Одноклассники", "social", "users", "#F59E0B,#EA580C", "https://ok.ru"],
-    ["Дзен", "social", "feed", "#3F3F46,#18181B", "https://dzen.ru"],
-    ["Альфа-Банк", "bank", "bank", "#EF4444,#991B1B", "https://alfabank.ru"],
-    ["СберБанк Онлайн", "bank", "shield", "#22C55E,#15803D", "https://www.sberbank.ru"],
-    ["Т-Банк", "bank", "card", "#EAB308,#92400E", "https://www.tbank.ru"],
-    ["МТС Банк", "bank", "chart", "#06B6D4,#0E7490", "https://www.mtsbank.ru"],
-    ["Газпромбанк", "bank", "pie", "#2563EB,#1E3A8A", "https://www.gazprombank.ru"],
-    ["ЮMoney", "bank", "wallet", "#A855F7,#5B21B6", "https://yoomoney.ru"],
-    ["ВТБ", "bank", "vault", "#3B82F6,#0F172A", "https://www.vtb.ru"]
+    ["TikTok", "social", "note", "#FF3D7F,#7C3AED", "https://www.tiktok.com/download", "assets/icons/tiktok.png"],
+    ["Avito", "shop", "tag", "#22C55E,#0EA5E9", "https://www.avito.ru/apps", "assets/icons/avito.png"],
+    ["MAX", "social", "chat", "#6366F1,#A855F7", "https://max.ru", "assets/icons/max.png"],
+    ["Spotify", "media", "bars", "#10B981,#065F46", "https://www.spotify.com/download/", "assets/icons/spotify.png"],
+    ["YouTube Music", "media", "play", "#F43F5E,#9F1239", "https://music.youtube.com", "assets/icons/ytmusic.png"],
+    ["VK", "social", "bubbles", "#3B82F6,#1D4ED8", "https://vk.com", "assets/icons/vk.png"],
+    ["VK Видео", "media", "camera", "#0EA5E9,#4F46E5", "https://vkvideo.ru", "assets/icons/vkvideo.png"],
+    ["VK Музыка", "media", "headphones", "#8B5CF6,#EC4899", "https://vk.com/music", "assets/icons/vkmusic.png"],
+    ["Юла", "shop", "bag", "#F97316,#E11D48", "https://youla.ru", "assets/icons/youla.png"],
+    ["Одноклассники", "social", "users", "#F59E0B,#EA580C", "https://ok.ru", "assets/icons/ok.png"],
+    ["Дзен", "social", "feed", "#3F3F46,#18181B", "https://dzen.ru", "assets/icons/dzen.png"],
+    ["Альфа-Банк", "bank", "bank", "#EF4444,#991B1B", "https://alfabank.ru", "assets/icons/alfa.png"],
+    ["СберБанк Онлайн", "bank", "shield", "#22C55E,#15803D", "https://www.sberbank.ru", "assets/icons/sber.png"],
+    ["Т-Банк", "bank", "card", "#EAB308,#92400E", "https://www.tbank.ru", "assets/icons/tbank.png"],
+    ["МТС Банк", "bank", "chart", "#06B6D4,#0E7490", "https://www.mtsbank.ru", "assets/icons/mts.png"],
+    ["Газпромбанк", "bank", "pie", "#2563EB,#1E3A8A", "https://www.gazprombank.ru", "assets/icons/gpb.png"],
+    ["ЮMoney", "bank", "wallet", "#A855F7,#5B21B6", "https://yoomoney.ru", "assets/icons/yoomoney.png"],
+    ["ВТБ", "bank", "vault", "#3B82F6,#0F172A", "https://www.vtb.ru", "assets/icons/vtb.png"]
   ];
 
   var GLYPHS = {
@@ -55,21 +53,9 @@
     vault: '<rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="12" cy="11.5" r="3.5"/><path d="M7 19v2M17 19v2"/>'
   };
 
-  var ICON_DOWNLOAD = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
   var ICON_EXTERNAL = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 
-  // OwiStore itself leads the catalog and is the only entry with install/IPA buttons.
-  var APPS = [{
-    name: "OwiStore",
-    cat: "owi",
-    catLabel: "Запуск приложений без установки",
-    img: "assets/logo.png",
-    featured: true,
-    actions: [
-      { label: "Установить", href: "sidestore://install?url=" + encodeURIComponent(OWISTORE_IPA), primary: true, icon: ICON_DOWNLOAD },
-      { label: "Скачать IPA", href: OWISTORE_IPA, primary: false }
-    ]
-  }].concat(SERVICES.map(function (s) {
+  var APPS = SERVICES.map(function (s) {
     var colors = s[3].split(",");
     return {
       name: s[0],
@@ -77,11 +63,12 @@
       catLabel: CATEGORIES[s[1]],
       glyph: s[2],
       bg: "linear-gradient(135deg," + colors[0] + "," + colors[1] + ")",
+      img: s[5],
       actions: [
         { label: "Официальный сайт", short: "Сайт", href: s[4], primary: false, external: true, icon: ICON_EXTERNAL }
       ]
     };
-  }));
+  });
 
   var state = { q: "", cat: "all" };
   var grid = document.getElementById("grid");
@@ -113,8 +100,13 @@
     });
   }
 
+  function setGlyph(tile, app) {
+    tile.style.background = app.bg;
+    tile.innerHTML = '<svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + GLYPHS[app.glyph] + "</svg>";
+  }
+
   function renderCard(app, index) {
-    var card = el("article", "card app rise" + (app.featured ? " app--featured" : ""));
+    var card = el("article", "card app rise");
     card.style.animationDelay = index * 45 + "ms";
 
     var tile = el("div", "tile");
@@ -122,10 +114,12 @@
       var img = el("img");
       img.src = app.img;
       img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", function () { setGlyph(tile, app); });
       tile.appendChild(img);
     } else {
-      tile.style.background = app.bg;
-      tile.innerHTML = '<svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + GLYPHS[app.glyph] + "</svg>";
+      setGlyph(tile, app);
     }
     card.appendChild(tile);
 

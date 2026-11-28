@@ -415,11 +415,6 @@ a:hover { color: var(--white); }
   text-align: center;
 }
 
-.app--featured {
-  border-color: rgba(196, 181, 253, .35);
-  background: linear-gradient(160deg, rgba(var(--violet), .16), rgba(236, 72, 153, .08) 60%, rgba(255, 255, 255, .035));
-}
-
 .tile {
   position: relative;
   display: flex;
