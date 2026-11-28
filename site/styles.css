@@ -473,6 +473,13 @@ a:hover { color: var(--white); }
   color: var(--muted-2);
 }
 
+.app__info {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-3);
+  font-variant-numeric: tabular-nums;
+}
+
 .app__actions {
   display: flex;
   flex-direction: column;

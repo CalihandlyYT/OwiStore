@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>OwiStore — админ-панель</title>
+  <meta name="theme-color" content="#07070C">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="page">
+    <div class="blobs" aria-hidden="true">
+      <div class="blob blob--violet blob1"></div>
+      <div class="blob blob--pink blob2"></div>
+    </div>
+
+    <header class="wrap header">
+      <nav class="nav">
+        <a class="brand" href="./" aria-label="OwiStore — на главную">
+          <img class="logo-mark" src="assets/logo.png" alt="" width="44" height="44">
+          <span class="brand__name">OwiStore <span class="brand__tag">admin</span></span>
+        </a>
+        <div class="nav__links">
+          <a class="nav__link" href="./" target="_blank" rel="noopener">Открыть сайт</a>
+          <button class="btn-ghost btn btn--sm" id="logout" type="button" hidden>Выйти</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="wrap admin">
+      <!-- Sign in -->
+      <section class="panel login" id="login">
+        <h1 class="admin__title">Админ-панель</h1>
+        <p class="muted">Панель меняет каталог прямо в репозитории <a id="repo-link" href="#" target="_blank" rel="noopener"></a> через GitHub API. Нужен fine-grained токен только для этого репозитория:</p>
+        <ul class="login__perms">
+          <li><b>Contents</b>: Read and write. Нужен для каталога, иконок и .ipa.</li>
+          <li><b>Actions</b>: Read. Показывает ход публикации .ipa; можно не давать.</li>
+        </ul>
+        <p><a class="btn-ghost btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Создать токен на GitHub</a></p>
+        <form id="login-form" class="login__form" autocomplete="off">
+          <label class="field">
+            <span class="field__label">Токен GitHub</span>
+            <input class="input" id="token" type="password" placeholder="github_pat_…" required spellcheck="false">
+          </label>
+          <label class="check">
+            <input type="checkbox" id="remember" checked>
+            <span>Запомнить на этом устройстве</span>
+          </label>
+          <button class="btn-primary btn" type="submit" id="login-btn">Войти</button>
+          <p class="error" id="login-error" hidden></p>
+        </form>
+      </section>
+
+      <!-- Editor -->
+      <section id="panel" hidden>
+        <div class="toolbar">
+          <div>
+            <h1 class="admin__title">Приложения <span class="muted" id="count"></span></h1>
+            <p class="muted toolbar__status" id="status">Загрузка…</p>
+          </div>
+          <div class="toolbar__actions">
+            <button class="btn-ghost btn" id="add" type="button">+ Добавить</button>
+            <button class="btn-ghost btn" id="discard" type="button" disabled>Отменить</button>
+            <button class="btn-primary btn" id="save" type="button" disabled>Сохранить</button>
+          </div>
+        </div>
+
+        <div class="layout">
+          <aside class="panel list">
+            <input class="input" id="filter" type="search" placeholder="Поиск…" autocomplete="off">
+            <ul class="list__items" id="list"></ul>
+          </aside>
+
+          <div class="panel editor" id="editor">
+            <p class="muted editor__empty" id="editor-empty">Выберите приложение слева или добавьте новое.</p>
+
+            <form id="form" hidden autocomplete="off">
+              <div class="editor__head">
+                <div class="tile tile--lg" id="tile"></div>
+                <div class="editor__iconbtns">
+                  <label class="btn-ghost btn btn--sm">
+                    Загрузить иконку
+                    <input type="file" id="icon-file" accept="image/png,image/jpeg,image/webp" hidden>
+                  </label>
+                  <button class="btn-ghost btn btn--sm" type="button" id="icon-clear">Убрать иконку</button>
+                  <p class="hint">PNG или JPG, квадрат. Сожмётся до 256×256.</p>
+                </div>
+              </div>
+
+              <div class="fields">
+                <label class="field">
+                  <span class="field__label">Название</span>
+                  <input class="input" id="f-name" required maxlength="60">
+                </label>
+                <label class="field">
+                  <span class="field__label">ID <span class="hint">(латиница, для файлов)</span></span>
+                  <input class="input" id="f-id" required pattern="[a-z0-9][a-z0-9\-]*" maxlength="64" spellcheck="false">
+                </label>
+                <label class="field">
+                  <span class="field__label">Категория</span>
+                  <select class="input" id="f-cat"></select>
+                </label>
+                <label class="field">
+                  <span class="field__label">Официальный сайт <span class="hint">(необязательно)</span></span>
+                  <input class="input" id="f-site" type="url" placeholder="https://…" spellcheck="false">
+                </label>
+              </div>
+
+              <details class="more">
+                <summary>Заглушка вместо иконки</summary>
+                <div class="fields">
+                  <label class="field">
+                    <span class="field__label">Значок</span>
+                    <select class="input" id="f-glyph"></select>
+                  </label>
+                  <div class="field">
+                    <span class="field__label">Градиент</span>
+                    <div class="colors">
+                      <input type="color" id="f-c1" aria-label="Цвет 1">
+                      <input type="color" id="f-c2" aria-label="Цвет 2">
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <div class="ipa" id="ipa">
+                <h2 class="ipa__title">Файл .ipa</h2>
+                <p class="ipa__current" id="ipa-current"></p>
+                <div class="ipa__upload" id="ipa-upload">
+                  <label class="drop" id="drop">
+                    <input type="file" id="ipa-file" accept=".ipa" hidden>
+                    <span class="drop__text" id="drop-text">Перетащите .ipa сюда или нажмите, чтобы выбрать</span>
+                  </label>
+                  <div class="ipa__row">
+                    <label class="field ipa__version">
+                      <span class="field__label">Версия <span class="hint">(пусто = взять из .ipa)</span></span>
+                      <input class="input" id="ipa-version" maxlength="32" placeholder="например, 2.4.1">
+                    </label>
+                    <button class="btn-primary btn" type="button" id="ipa-send" disabled>Загрузить на сайт</button>
+                  </div>
+                  <div class="progress" id="progress" hidden>
+                    <div class="progress__bar"><span id="progress-fill"></span></div>
+                    <p class="progress__text" id="progress-text"></p>
+                  </div>
+                </div>
+                <p class="hint" id="ipa-locked" hidden>Сначала сохраните новое приложение, потом загрузите для него .ipa.</p>
+              </div>
+
+              <div class="editor__foot">
+                <div class="editor__order">
+                  <button class="btn-ghost btn btn--sm" type="button" id="up" title="Выше в каталоге">↑ Выше</button>
+                  <button class="btn-ghost btn btn--sm" type="button" id="down" title="Ниже в каталоге">↓ Ниже</button>
+                </div>
+                <button class="btn-danger btn btn--sm" type="button" id="remove">Удалить приложение</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="glyphs.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

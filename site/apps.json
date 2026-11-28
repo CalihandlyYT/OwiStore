@@ -1,0 +1,244 @@
+{
+  "categories": {
+    "social": "Соцсети",
+    "media": "Видео и музыка",
+    "shop": "Покупки",
+    "bank": "Банки"
+  },
+  "apps": [
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "cat": "social",
+      "glyph": "note",
+      "colors": [
+        "#FF3D7F",
+        "#7C3AED"
+      ],
+      "site": "https://www.tiktok.com/download",
+      "icon": "assets/icons/tiktok.png",
+      "ipa": null
+    },
+    {
+      "id": "avito",
+      "name": "Avito",
+      "cat": "shop",
+      "glyph": "tag",
+      "colors": [
+        "#22C55E",
+        "#0EA5E9"
+      ],
+      "site": "https://www.avito.ru/apps",
+      "icon": "assets/icons/avito.png",
+      "ipa": null
+    },
+    {
+      "id": "max",
+      "name": "MAX",
+      "cat": "social",
+      "glyph": "chat",
+      "colors": [
+        "#6366F1",
+        "#A855F7"
+      ],
+      "site": "https://max.ru",
+      "icon": "assets/icons/max.png",
+      "ipa": null
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "cat": "media",
+      "glyph": "bars",
+      "colors": [
+        "#10B981",
+        "#065F46"
+      ],
+      "site": "https://www.spotify.com/download/",
+      "icon": "assets/icons/spotify.png",
+      "ipa": null
+    },
+    {
+      "id": "ytmusic",
+      "name": "YouTube Music",
+      "cat": "media",
+      "glyph": "play",
+      "colors": [
+        "#F43F5E",
+        "#9F1239"
+      ],
+      "site": "https://music.youtube.com",
+      "icon": "assets/icons/ytmusic.png",
+      "ipa": null
+    },
+    {
+      "id": "vk",
+      "name": "VK",
+      "cat": "social",
+      "glyph": "bubbles",
+      "colors": [
+        "#3B82F6",
+        "#1D4ED8"
+      ],
+      "site": "https://vk.com",
+      "icon": "assets/icons/vk.png",
+      "ipa": null
+    },
+    {
+      "id": "vkvideo",
+      "name": "VK Видео",
+      "cat": "media",
+      "glyph": "camera",
+      "colors": [
+        "#0EA5E9",
+        "#4F46E5"
+      ],
+      "site": "https://vkvideo.ru",
+      "icon": "assets/icons/vkvideo.png",
+      "ipa": null
+    },
+    {
+      "id": "vkmusic",
+      "name": "VK Музыка",
+      "cat": "media",
+      "glyph": "headphones",
+      "colors": [
+        "#8B5CF6",
+        "#EC4899"
+      ],
+      "site": "https://vk.com/music",
+      "icon": "assets/icons/vkmusic.png",
+      "ipa": null
+    },
+    {
+      "id": "youla",
+      "name": "Юла",
+      "cat": "shop",
+      "glyph": "bag",
+      "colors": [
+        "#F97316",
+        "#E11D48"
+      ],
+      "site": "https://youla.ru",
+      "icon": "assets/icons/youla.png",
+      "ipa": null
+    },
+    {
+      "id": "ok",
+      "name": "Одноклассники",
+      "cat": "social",
+      "glyph": "users",
+      "colors": [
+        "#F59E0B",
+        "#EA580C"
+      ],
+      "site": "https://ok.ru",
+      "icon": "assets/icons/ok.png",
+      "ipa": null
+    },
+    {
+      "id": "dzen",
+      "name": "Дзен",
+      "cat": "social",
+      "glyph": "feed",
+      "colors": [
+        "#3F3F46",
+        "#18181B"
+      ],
+      "site": "https://dzen.ru",
+      "icon": "assets/icons/dzen.png",
+      "ipa": null
+    },
+    {
+      "id": "alfa",
+      "name": "Альфа-Банк",
+      "cat": "bank",
+      "glyph": "bank",
+      "colors": [
+        "#EF4444",
+        "#991B1B"
+      ],
+      "site": "https://alfabank.ru",
+      "icon": "assets/icons/alfa.png",
+      "ipa": null
+    },
+    {
+      "id": "sber",
+      "name": "СберБанк Онлайн",
+      "cat": "bank",
+      "glyph": "shield",
+      "colors": [
+        "#22C55E",
+        "#15803D"
+      ],
+      "site": "https://www.sberbank.ru",
+      "icon": "assets/icons/sber.png",
+      "ipa": null
+    },
+    {
+      "id": "tbank",
+      "name": "Т-Банк",
+      "cat": "bank",
+      "glyph": "card",
+      "colors": [
+        "#EAB308",
+        "#92400E"
+      ],
+      "site": "https://www.tbank.ru",
+      "icon": "assets/icons/tbank.png",
+      "ipa": null
+    },
+    {
+      "id": "mts",
+      "name": "МТС Банк",
+      "cat": "bank",
+      "glyph": "chart",
+      "colors": [
+        "#06B6D4",
+        "#0E7490"
+      ],
+      "site": "https://www.mtsbank.ru",
+      "icon": "assets/icons/mts.png",
+      "ipa": null
+    },
+    {
+      "id": "gpb",
+      "name": "Газпромбанк",
+      "cat": "bank",
+      "glyph": "pie",
+      "colors": [
+        "#2563EB",
+        "#1E3A8A"
+      ],
+      "site": "https://www.gazprombank.ru",
+      "icon": "assets/icons/gpb.png",
+      "ipa": null
+    },
+    {
+      "id": "yoomoney",
+      "name": "ЮMoney",
+      "cat": "bank",
+      "glyph": "wallet",
+      "colors": [
+        "#A855F7",
+        "#5B21B6"
+      ],
+      "site": "https://yoomoney.ru",
+      "icon": "assets/icons/yoomoney.png",
+      "ipa": null
+    },
+    {
+      "id": "vtb",
+      "name": "ВТБ",
+      "cat": "bank",
+      "glyph": "vault",
+      "colors": [
+        "#3B82F6",
+        "#0F172A"
+      ],
+      "site": "https://www.vtb.ru",
+      "icon": "assets/icons/vtb.png",
+      "ipa": null
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+# Publishes an IPA sent from the site admin panel (site/admin.html).
+#
+# Browsers cannot upload release assets directly (uploads.github.com has no CORS),
+# so the admin panel commits the IPA in chunks to a temporary `ipa-upload/*` branch.
+# This workflow joins the chunks, uploads the IPA to the `apps` release, records it
+# in site/apps.json, redeploys the site and deletes the temporary branch.
+name: Publish IPA
+
+on:
+  push:
+    branches: ["ipa-upload/**"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ipa-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPLOAD_BRANCH: ${{ github.ref_name }}
+      RELEASE_TAG: apps
+    steps:
+      - name: Checkout upload
+        uses: actions/checkout@v6
+        with:
+          path: upload
+          sparse-checkout: .owi-upload
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          path: main
+
+      - name: Join chunks
+        id: join
+        run: |
+          set -euo pipefail
+          dir=upload/.owi-upload
+          meta="$dir/meta.json"
+          id=$(jq -r '.id' "$meta")
+          size=$(jq -r '.size' "$meta")
+          if ! [[ "$id" =~ ^[a-z0-9][a-z0-9-]{0,63}$ ]]; then
+            echo "::error::Bad app id: $id"; exit 1
+          fi
+          if ! jq -e --arg id "$id" '.apps | any(.id == $id)' main/site/apps.json >/dev/null; then
+            echo "::error::App '$id' is not in site/apps.json"; exit 1
+          fi
+          asset="${id}-$(date -u +%Y%m%d%H%M%S).ipa"
+          out="$RUNNER_TEMP/$asset"
+          find "$dir" -name 'part-*' | sort | xargs cat > "$out"
+          actual=$(stat -c %s "$out")
+          if [ "$actual" != "$size" ]; then
+            echo "::error::Size mismatch: expected $size, got $actual"; exit 1
+          fi
+          if ! unzip -l "$out" | grep -qE ' Payload/[^/]+\.app/Info\.plist$'; then
+            echo "::error::Not an IPA: Payload/*.app/Info.plist is missing"; exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+          echo "size=$actual" >> "$GITHUB_OUTPUT"
+
+      - name: Read app info
+        id: info
+        env:
+          IPA: ${{ steps.join.outputs.file }}
+          META: upload/.owi-upload/meta.json
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, plistlib, re, zipfile
+          meta = json.load(open(os.environ["META"]))
+          with zipfile.ZipFile(os.environ["IPA"]) as z:
+              name = next(n for n in z.namelist() if re.fullmatch(r"Payload/[^/]+\.app/Info\.plist", n))
+              info = plistlib.loads(z.read(name))
+          version = str(meta.get("version") or info.get("CFBundleShortVersionString") or info.get("CFBundleVersion") or "")
+          bundle = str(info.get("CFBundleIdentifier") or "")
+          clean = lambda s: re.sub(r"[^\w.\- ()+]", "", s)[:64]
+          print("version=" + clean(version))
+          print("bundle=" + clean(bundle))
+          PY
+
+      - name: Upload to release
+        env:
+          FILE: ${{ steps.join.outputs.file }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target main --latest=false \
+              --title "OwiStore apps" \
+              --notes "IPA files for the OwiStore site catalog. Managed by the admin panel; do not edit by hand."
+          fi
+          gh release upload "$RELEASE_TAG" "$FILE" -R "$GITHUB_REPOSITORY"
+
+      - name: Update catalog
+        id: catalog
+        working-directory: main
+        env:
+          ID: ${{ steps.join.outputs.id }}
+          ASSET: ${{ steps.join.outputs.asset }}
+          SIZE: ${{ steps.join.outputs.size }}
+          VERSION: ${{ steps.info.outputs.version }}
+          BUNDLE: ${{ steps.info.outputs.bundle }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/$ASSET"
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            old=$(jq -r --arg id "$ID" '.apps[] | select(.id == $id) | .ipa.file // empty' site/apps.json)
+            jq --arg id "$ID" --arg url "$url" --arg file "$ASSET" --argjson size "$SIZE" \
+               --arg version "$VERSION" --arg bundle "$BUNDLE" --arg now "$now" \
+               '.apps |= map(if .id == $id then .ipa = {url: $url, file: $file, size: $size, version: $version, bundle: $bundle, updated: $now} else . end)' \
+               site/apps.json > "$RUNNER_TEMP/apps.json"
+            mv "$RUNNER_TEMP/apps.json" site/apps.json
+            git add site/apps.json
+            git commit -m "Site: publish $ID IPA ${VERSION:+v$VERSION}"
+            if git push origin HEAD:main; then
+              echo "old=$old" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep $((attempt * 3))
+          done
+          echo "::error::Could not push site/apps.json"; exit 1
+
+      - name: Remove previous IPA
+        if: steps.catalog.outputs.old != '' && steps.catalog.outputs.old != steps.join.outputs.asset
+        env:
+          OLD: ${{ steps.catalog.outputs.old }}
+        run: gh release delete-asset "$RELEASE_TAG" "$OLD" -R "$GITHUB_REPOSITORY" -y || true
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so start the deploy explicitly.
+      - name: Redeploy site
+        run: gh workflow run pages.yml -R "$GITHUB_REPOSITORY" --ref main
+
+      - name: Delete upload branch
+        if: always()
+        run: git -C upload push origin --delete "$UPLOAD_BRANCH" || true
